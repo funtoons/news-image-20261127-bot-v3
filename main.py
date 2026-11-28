@@ -1061,6 +1061,15 @@ def draw_source(fb, x, y, source, badge, size=9):
     draw_badge(fb, x + sw + 5, y - 1, badge, 8)
 
 
+def draw_num_badge(fb, cx, cy, num, r=13, size=14):
+    """Dark-red circle with a bold white story number, top-right of a
+    scene. Same look as the numbered map pins."""
+    fb.circle(cx, cy, r, RED)
+    fb.ring(cx, cy, r, (255, 255, 255), 2)
+    draw_text_c(fb, cx, cy - size // 2, str(num), FONTS["sansb"], size,
+                (255, 255, 255))
+
+
 # ------------------------------------------------------------------ layout
 def build():
     load_fonts()
@@ -1108,18 +1117,21 @@ def build():
         draw_text_c(fb, cx + cw // 2, 135, t, sansb, 11, (255, 255, 255))
         cx += cw + gap
 
-    # UTC strip
-    fb.rect(0, 152, W, 22, INK)
-    draw_text_c(fb, W // 2, 157,
+    # UTC strip: two lines at 11px so "UTC" reads cleanly (one line at
+    # 11px is 1174px wide, wider than the page; 8px misread as "00")
+    fb.rect(0, 152, W, 34, INK)
+    draw_text_c(fb, W // 2, 155,
                 "00 UTC UK migration lowest since 1997 | 01 UTC Kuwait "
-                "strike reported | 02 UTC Gaza strikes; Depardieu ruling "
-                "| 03 UTC Ibiza tanker; India court | 04 UTC India top "
+                "strike reported | 02 UTC Gaza strikes; Depardieu ruling",
+                sans, 11, (255, 255, 255))
+    draw_text_c(fb, W // 2, 170,
+                "03 UTC Ibiza tanker; India court | 04 UTC India top "
                 "court rulings | 07 UTC Brent $96.44 after Jizan hit",
-                sans, 8, (255, 255, 255))
+                sans, 11, (255, 255, 255))
 
     # ---- lead zone: 3 big cards + vertical numbers sidebar
-    lead_y = 174
-    lead_h = 258
+    lead_y = 186
+    lead_h = 246
     card_w = 245
     card_xs = [12, 265, 518]
     for i in range(3):
@@ -1130,23 +1142,24 @@ def build():
         fb.rect(x, lead_y + lead_h - 1, card_w, 1, INK)
         fb.rect(x, lead_y, 1, lead_h, INK)
         fb.rect(x + card_w - 1, lead_y, 1, lead_h, INK)
-        fb.clip = (x + 1, lead_y + 1, x + card_w - 1, lead_y + 129)
-        SCENES[i](fb, x + 1, lead_y + 1, card_w - 2, 128)
+        fb.clip = (x + 1, lead_y + 1, x + card_w - 1, lead_y + 117)
+        SCENES[i](fb, x + 1, lead_y + 1, card_w - 2, 116)
         fb.clip = None
-        draw_text(fb, x + 8, lead_y + 132, place, sansb, 11, INK)
+        draw_num_badge(fb, x + card_w - 17, lead_y + 17, i + 1)
+        draw_text(fb, x + 8, lead_y + 120, place, sansb, 11, INK)
         tw = text_w(sansb, 11, topic)
-        draw_text(fb, x + card_w - 8 - tw, lead_y + 132, topic, sansb, 11,
+        draw_text(fb, x + card_w - 8 - tw, lead_y + 120, topic, sansb, 11,
                   RED)
         hl = wrap_ellipsis(head, serifb, 18, card_w - 16, 3)
-        hy = lead_y + 146
+        hy = lead_y + 134
         for ln in hl:
             draw_text(fb, x + 8, hy, ln, serifb, 18, INK)
             hy += 19
-        sy = lead_y + 204
+        sy = lead_y + 192
         for ln in wrap_text(summ, sans, 12, card_w - 16)[:2]:
             draw_text(fb, x + 8, sy, ln, sans, 12, (40, 40, 40))
             sy += 13
-        draw_text(fb, x + 8, lead_y + 232,
+        draw_text(fb, x + 8, lead_y + 220,
                   trunc1("WHY IT MATTERS: " + why, sansb, 9, card_w - 16),
                   sansb, 9, RED)
         # source line sits at the card bottom
@@ -1189,6 +1202,7 @@ def build():
         fb.clip = (x + 1, y + 1, x + cw - 1, y + 31)
         SCENES[3 + idx](fb, x + 1, y + 1, cw - 2, 30)
         fb.clip = None
+        draw_num_badge(fb, x + cw - 14, y + 16, 4 + idx, r=10, size=11)
         draw_text(fb, x + 6, y + 34, place, sansb, 10, INK)
         tw = text_w(sansb, 10, topic)
         draw_text(fb, x + cw - 6 - tw, y + 34, topic, sansb, 10, RED)
